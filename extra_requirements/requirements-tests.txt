@@ -1,6 +1,6 @@
 # Test environment of the production stack on STBC (Python 3.12, setup_py312.sh)
 strax==2.2.3
-numpy>=2.0
+numpy>=2.5.5
 pytest
 coverage
 coveralls
