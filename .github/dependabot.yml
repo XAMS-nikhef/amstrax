@@ -17,3 +17,8 @@ updates:
       # Check for updates to requirements every month
       interval: "monthly"
     open-pull-requests-limit: 5
+    # numpy and strax follow the production stack on STBC (setup_py312.sh: numpy 2.5.4, strax 2.2.3);
+    # raise them by hand together with that environment, not from here
+    ignore:
+      - dependency-name: "numpy"
+      - dependency-name: "strax"
