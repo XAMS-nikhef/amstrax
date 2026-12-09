@@ -123,7 +123,10 @@ class XAMSConfig(Config):
             rundoc://?path=xams_bookkeeping.channel_map
             rundoc://?path=xams_bookkeeping.source_type&detector=xams
             rundoc://?path=xams_bookkeeping.channel_map,daq_config.channel_map&fallback=xams_default
+            rundoc://?path=xamssim.corrections.calibrated.sr_maps&fallback=none
         Several comma-separated paths are tried in order; the first one present in the run doc is used.
+        fallback: xams_default (default channel map), empty ([]), none (None: an optional correction that is absent).
+        Channel maps are returned as immutabledict with (board, channel) tuples; other values as stored.
         """
         parsed_url = urlparse(config_value)
         query_params = parse_qs(parsed_url.query)
@@ -150,8 +153,14 @@ class XAMSConfig(Config):
                 return DEFAULT_CHANNEL_MAP
             if fallback == "empty":
                 return []
+            if fallback == "none":
+                # an optional correction (e.g. the SR corrections of a simulated run before its calibration): absent
+                # means "not applied", as a null entry of a correction file
+                return None
             raise ValueError(f"No rundoc value found for path '{path}' and run {plugin.run_id}")
-        return _as_immutabledict_channel_map(value)
+        if "channel_map" in path:
+            return _as_immutabledict_channel_map(value)
+        return value
 
     def find_correction_value(self, correction_data, run_id, correction_file=None):
         """Value of the run range that contains run_id. A range may hold null on purpose ("no correction for these

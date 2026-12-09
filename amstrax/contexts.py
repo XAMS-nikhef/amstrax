@@ -246,6 +246,11 @@ def for_mc_run(st: strax.Context, run_id, use: str = "latest") -> strax.Context:
     calibration has its own lineage and products of an older calibration are never used for a newer one.
     use="truth": only the simulation's own values, whatever calibration is stored (one stable lineage: the reference of
     the closure test). Other options are unchanged.
+
+    Corrections that only exist as calibrated values (address without a truth path, with ``fallback=none``: the SR
+    corrections ``sr_corrections`` / ``sr_maps`` of MC3) are None before a calibration (or with use="truth"), so the
+    run is reconstructed in mode 2 (lifetime only) as with MC2; from a calibration on they are the calibrated values
+    (SR mode, as for data).
     """
     if use not in ("latest", "truth"):
         raise ValueError(f"use must be 'latest' or 'truth', not {use!r}")
@@ -259,6 +264,10 @@ def for_mc_run(st: strax.Context, run_id, use: str = "latest") -> strax.Context:
                 m = re.search(r"path=([^&]*)", base)
                 paths = [q for q in m.group(1).split(",") if ".truth." in q] if m else []
                 if not paths:
+                    if "fallback=none" in base:
+                        # a correction that only exists after a calibration (the SR corrections of MC3): not applied
+                        over[name] = None
+                        continue
                     raise ValueError(f"{name}: no truth path in {value}")
                 over[name] = base.replace(m.group(0), "path=" + ",".join(paths))
             else:
